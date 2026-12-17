@@ -5,149 +5,158 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-  <title>example前置页 - 检测线路</title>
+  <title>线路检测中心 · 选择访问线路</title>
   <link rel="stylesheet" href="./reset.min.css" />
   <style>
-    :root { color-scheme: dark; }
-    body { min-height: 100vh; overflow-x: hidden; background: #07111f; color: #eff6ff; }
-    body::before, body::after { position: fixed; z-index: -1; width: 36rem; height: 36rem; border-radius: 50%; content: ''; filter: blur(80px); opacity: .25; }
-    body::before { top: -17rem; left: -12rem; background: #1677ff; }
-    body::after { right: -14rem; bottom: -19rem; background: #7c3aed; }
-    .hero { padding: 2rem 1rem 4.8rem; border-bottom: 1px solid rgba(148,163,184,.16); background: linear-gradient(180deg,rgba(15,33,57,.92),rgba(7,17,31,.74)); }
-    .hero-inner { width: min(100% - 2rem, 960px); margin: 0 auto; }
-    .hero-copy { max-width: 620px; margin: 1.65rem auto 0; text-align: center; }
-    h1 { margin-bottom: .9rem; font-size: clamp(2rem,5vw,3.25rem); font-weight: 800; letter-spacing: -.04em; line-height: 1.12; }
-    .text { font-size: 1rem; line-height: 1.55; }
-    .subtitle { color: #a8bbd5; }
-    .save-tip { display: inline-flex; align-items: center; gap: .45rem; margin-top: 1.4rem; padding: .6rem .9rem; border: 1px solid rgba(148,163,184,.22); border-radius: 999px; background: rgba(15,23,42,.64); color: #c9d8ec; font-size: .84rem; }
-    .panel { width: min(100% - 2rem, 960px); margin: -2.5rem auto 0; }
-    .loading { display: grid; min-height: 390px; place-items: center; border: 1px solid rgba(148,163,184,.15); border-radius: 18px; background: rgba(15,31,52,.72); box-shadow: inset 0 1px 0 rgba(255,255,255,.04); text-align: center; }
-    .loading[hidden] { display: none; }
-    .loading-orbit { position: relative; width: 56px; height: 56px; margin: 0 auto 1.3rem; border: 3px solid rgba(96,165,250,.18); border-top-color: #38bdf8; border-right-color: #2563eb; border-radius: 50%; animation: spin .9s linear infinite; }
-    .loading-orbit::after { position: absolute; top: 50%; left: 50%; width: 12px; height: 12px; border-radius: 50%; background: #67e8f9; box-shadow: 0 0 16px #38bdf8; content: ''; transform: translate(-50%,-50%); }
-    .loading-title { margin-bottom: .45rem; color: #e3efff; font-size: 1.1rem; font-weight: 700; }
-    .loading-copy { color: #8fa7c4; font-size: .9rem; }
-    .results[hidden] { display: none; }
-    .section-title { display: flex; align-items: center; gap: .6rem; margin: 2rem 0 1rem; color: #d7e5f7; font-size: .92rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-    .section-title::after { flex: 1; height: 1px; background: rgba(148,163,184,.18); content: ''; }
-    .best-route { display: none; }
-    .best-route.show { display: block; }
-    .best-route .route { min-height: 142px; border-color: rgba(56,189,248,.55); background: linear-gradient(115deg,rgba(16,39,66,.98),rgba(18,37,63,.98)); box-shadow: 0 18px 42px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.08); }
-    .best-route .route::before { position: absolute; top: 1rem; left: 1.15rem; padding: .24rem .55rem; border: 1px solid rgba(56,189,248,.42); border-radius: 999px; background: rgba(14,116,144,.2); color: #7dd3fc; content: '推荐最快线路'; font-size: .74rem; font-weight: 700; }
-    .best-route .route-name { margin-top: 1.9rem; font-size: 1.45rem; }
-    .routes { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; text-align: left; }
-    .route { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 1rem; min-height: 138px; padding: 1.25rem; border: 1px solid rgba(148,163,184,.16); border-radius: 16px; background: rgba(15,31,52,.78); box-shadow: inset 0 1px 0 rgba(255,255,255,.04); transition: border-color .2s ease, transform .2s ease, background .2s ease; }
-    .route:hover { border-color: rgba(96,165,250,.5); background: rgba(18,40,68,.94); transform: translateY(-3px); }
-    .route-name { overflow: hidden; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-    .status { align-self: center; color: #90a4c0; font-size: .85rem; }
-    .status.ok { color: #6ee7b7; font-weight: 700; }
-    .status.ok::after { content: ' · 在线'; color: #86a7c7; font-weight: 400; }
-    .status.fail { color: #fca5a5; }
-    button { grid-column: 1 / -1; align-self: end; padding: .68rem .9rem; border: 1px solid rgba(96,165,250,.42); border-radius: 9px; background: linear-gradient(100deg,#2563eb,#0891b2); color: #fff; cursor: pointer; font: inherit; font-size: .9rem; font-weight: 700; box-shadow: 0 8px 18px rgba(14,116,144,.2); transition: transform .2s ease, filter .2s ease; }
-    button:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px); }
-    button:disabled { cursor: not-allowed; opacity: .42; }
-    .empty { grid-column: 1 / -1; padding: 1rem; border: 1px solid rgba(248,113,113,.25); border-radius: 10px; background: rgba(127,29,29,.14); color: #fca5a5; }
-    .reload-page { display: block; width: 100%; margin-top: .85rem; border-color: rgba(96,165,250,.32); background: rgba(15,31,52,.74); color: #d6e7ff; box-shadow: none; }
-    .footer { margin: 2.5rem 0; color: #60738e; font-size: .8rem; letter-spacing: .03em; text-align: center; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .lds-ellipsis {
-      display: inline-block;
-      position: relative;
-      width: 40px;
-      height: 10px;
+    :root{color-scheme:light;--ink:#20332f;--muted:#64756d;--line:#dce3d9;--paper:#f5f5ef;--green:#176e56;--dark:#123d32}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font-family:Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+    .shell{width:min(1120px,calc(100% - 64px));margin:auto}
+    .hero{padding:0}
+    .hero-inner{position:relative;display:grid;grid-template-columns:1fr auto;padding:0}
+    .brand{grid-column:1 / -1;display:flex;align-items:center;gap:11px;height:76px;font-size:17px;font-weight:750;letter-spacing:.02em}
+    .brand-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--dark)}
+    .brand-icon svg{width:22px;height:22px;stroke:#d8f3b4}
+    .hero-copy{grid-column:1 / -1;position:relative;overflow:hidden;isolation:isolate;min-height:260px;margin:0;padding:38px 42px;border-radius:24px;background:linear-gradient(115deg,#10382f 0%,#17513f 70%,#286449 100%);color:#fff}
+    .hero-copy::before{position:absolute;inset:0;z-index:-1;content:"";opacity:.2;background-image:radial-gradient(#b1d6ad 1px,transparent 1px);background-size:18px 18px;mask-image:linear-gradient(90deg,transparent 32%,black 100%)}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid #ffffff36;border-radius:30px;background:#ffffff0c;color:#d2eab3;font-size:10px;font-weight:700;letter-spacing:.16em}
+    .eyebrow::before{width:6px;height:6px;border-radius:50%;background:#c3e68e;content:""}
+    h1{margin:16px 0 8px;font-size:clamp(32px,4.8vw,54px);line-height:1.16;letter-spacing:-.045em;font-weight:750}
+    .subtitle{margin:0;color:#d0e0d4;font-size:16px;line-height:1.6}
+    .save-tip{display:inline-flex;align-items:center;gap:8px;margin-top:23px;color:#c0d6c6;font-size:13px}
+    .save-tip svg{width:16px;height:16px}
+    .hero-art{display:none}
+    .hero-copy .hero-art{position:absolute;display:block;z-index:-1;right:1%;top:50%;width:37%;height:100%;transform:translateY(-50%);opacity:1;pointer-events:none}
+    .panel{padding:28px 0 12px}
+    .loading{display:grid;min-height:260px;place-items:center;border:1px solid var(--line);border-radius:22px;background:#fff;text-align:center}
+    .loading[hidden],.results[hidden]{display:none}
+    .loading-orbit{width:40px;height:40px;margin:0 auto 16px;border:3px solid #e0ebdf;border-top-color:var(--green);border-radius:50%;animation:spin .9s linear infinite}
+    .loading-title{font-size:18px;font-weight:700;margin-bottom:6px}
+    .loading-copy{color:var(--muted);font-size:14px}
+    .section-title{display:flex;align-items:center;gap:12px;margin:30px 0 16px;font-size:21px;letter-spacing:-.02em;font-weight:750}
+    .section-title::after{height:1px;flex:1;background:var(--line);content:""}
+    .best-route{display:none}
+    .best-route.show{display:block}
+    .routes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+    .route{position:relative;display:grid;grid-template-columns:1fr auto;align-items:center;gap:20px 8px;min-width:0;padding:20px;border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:0 3px 5px #233b2910;transition:border-color .18s,box-shadow .18s,transform .18s}
+    .route:hover{border-color:#9abbab;box-shadow:0 8px 20px #233b2915;transform:translateY(-2px)}
+    .route-name{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .route-name::before{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:11px;background:#eaf1e8;color:#35715a;content:"";background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2335715a' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Cpath d='M4 12h16M12 4c-5 5-5 11 0 16 5-5 5-11 0-16z'/%3E%3C/svg%3E");background-size:21px;background-position:center;background-repeat:no-repeat}
+    .status{padding:5px 9px;border-radius:20px;background:#f0f2ee;font-size:12px;color:var(--muted);white-space:nowrap}
+    .status.ok{background:#e2f3e8;color:#166546;font-weight:700}
+    .status.ok::before{display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:#289568;content:""}
+    .status.fail{background:#fbece6;color:#934b35}
+    button{grid-column:1 / -1;min-height:42px;padding:9px 14px;border:1px solid #d8e4d9;border-radius:12px;background:#f3f7f1;color:#245b46;cursor:pointer;font:inherit;font-size:14px;font-weight:700;transition:background .18s}
+    button:hover:not(:disabled){background:#e3efe3}
+    button:focus-visible{outline:3px solid #75a88c;outline-offset:3px}
+    button:disabled{cursor:not-allowed;opacity:.48}
+    .best-route .route{grid-template-columns:1fr auto auto;gap:12px 18px;min-height:112px;padding:22px 26px;background:linear-gradient(110deg,#e4f0dc,#f6f9f0);border-color:#b6d2aa;box-shadow:0 4px 12px #2f633512}
+    .best-route .route::before{grid-column:1 / -1;justify-self:start;padding:4px 10px;border-radius:30px;background:#cce3b8;color:#315a2d;font-size:12px;font-weight:750;content:"推荐最快线路"}
+    .best-route .route-name{font-size:23px}
+    .best-route button{grid-column:auto;background:var(--green);border-color:var(--green);color:white;min-width:130px}
+    .best-route button:hover{background:#115640}
+    .empty{grid-column:1 / -1;padding:20px;border:1px solid #e6d5b9;border-radius:16px;background:#fff7e9;color:#78501e;line-height:1.6}
+    .reload-page{display:block;width:100%;margin-top:12px;background:white}
+    .footer{padding:22px 0 28px;border-top:1px solid var(--line);margin-top:28px;color:#728176;font-size:12px;text-align:center}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @media(max-width:800px){.routes{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-copy .hero-art{width:34%;opacity:.65}}
+    @media(max-width:560px){.shell{width:calc(100% - 32px)}.brand{height:60px;font-size:15px}.hero-copy{min-height:0;padding:25px 20px;border-radius:19px}.hero-copy .hero-art{display:none}.panel{padding-top:18px}.routes{grid-template-columns:1fr}.route{padding:16px;gap:12px}.best-route .route{grid-template-columns:1fr auto;padding:18px}.best-route button{grid-column:1 / -1}.section-title{margin-top:22px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+    /* Keep the route selector within the available viewport. */
+    html{min-height:100%}
+    body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+    .hero{flex:none}
+    .brand{height:clamp(46px,7.5vh,70px)}
+    .hero-copy{min-height:0;padding:clamp(16px,3.2vh,34px) clamp(20px,4vw,42px)}
+    h1{margin:clamp(8px,1.5vh,16px) 0 5px;font-size:clamp(28px,4.5vw,50px)}
+    .save-tip{margin-top:clamp(8px,1.8vh,18px)}
+    .panel{flex:1;display:flex;flex-direction:column;padding:clamp(12px,2.4vh,26px) 0 0}
+    .results{flex:1;display:flex;flex-direction:column}
+    .results[hidden],.loading[hidden]{display:none}
+    .section-title{margin:clamp(12px,2.3vh,24px) 0 clamp(8px,1.4vh,14px)}
+    .routes{gap:clamp(8px,1.5vh,15px)}
+    .route{padding:clamp(12px,2vh,20px);gap:clamp(8px,1.6vh,16px) 8px}
+    .best-route .route{min-height:0;padding:clamp(12px,2vh,22px);gap:8px 14px}
+    .footer{margin-top:auto;padding:clamp(10px,1.8vh,22px) 0}
+    @media(max-width:560px){
+      .shell{width:calc(100% - 24px)}
+      .brand{height:44px}
+      .brand-icon{width:29px;height:29px;border-radius:9px}
+      .hero-copy{padding:14px 16px;border-radius:16px}
+      .eyebrow{padding:3px 7px;font-size:9px}
+      h1{font-size:clamp(25px,7vw,34px);margin:7px 0 3px}
+      .subtitle{font-size:13px;line-height:1.4}
+      .save-tip{margin-top:7px;font-size:11px}
+      .save-tip svg{width:13px;height:13px}
+      .panel{padding-top:10px}
+      .section-title{font-size:17px;margin:10px 0 8px}
+      .routes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      .route{grid-template-columns:1fr;gap:6px;padding:9px;border-radius:13px}
+      .route-name{font-size:14px;gap:6px}
+      .route-name::before{width:25px;height:25px;border-radius:8px;background-size:16px}
+      .status{justify-self:start;font-size:11px;padding:3px 7px}
+      button{min-height:33px;padding:5px 8px;font-size:12px;border-radius:8px}
+      .best-route .route{grid-template-columns:1fr auto;gap:6px;padding:11px}
+      .best-route .route-name{font-size:18px}
+      .best-route button{grid-column:1 / -1;min-width:0}
+      .footer{font-size:10px;padding:8px 0}
     }
-
-    .lds-ellipsis div {
-      position: absolute;
-      top: 2px;
-      width: 3px;
-      height: 3px;
-      border-radius: 50%;
-      background: #fff;
-      animation-timing-function: cubic-bezier(0, 1, 1, 0);
-    }
-
-    .lds-ellipsis div:nth-child(1) {
-      left: 6px;
-      animation: lds-ellipsis1 0.6s infinite;
-    }
-
-    .lds-ellipsis div:nth-child(2) {
-      left: 6px;
-      animation: lds-ellipsis2 0.6s infinite;
-    }
-
-    .lds-ellipsis div:nth-child(3) {
-      left: 17px;
-      animation: lds-ellipsis2 0.6s infinite;
-    }
-
-    .lds-ellipsis div:nth-child(4) {
-      left: 28px;
-      animation: lds-ellipsis3 0.6s infinite;
-    }
-
-    @keyframes lds-ellipsis1 {
-      0% {
-        transform: scale(0);
-      }
-
-      100% {
-        transform: scale(1);
-      }
-    }
-
-    @keyframes lds-ellipsis2 {
-      0% {
-        transform: translate(0, 0);
-      }
-
-      100% {
-        transform: translate(10px, 0);
-      }
-    }
-
-    @keyframes lds-ellipsis3 {
-      0% {
-        transform: scale(1);
-      }
-
-      100% {
-        transform: scale(0);
-      }
-    }
-
-    @media (max-width: 768px) {
-      html {
-        font-size: 12px;
-      }
-      .hero { padding-top: 1.5rem; }
-      .hero-copy { margin-top: 1.5rem; }
-      .panel { width: min(100% - 1.5rem, 960px); }
-      h1 { font-size: 2.25rem; }
-      .routes { grid-template-columns: 1fr; }
+    @media(max-height:620px) and (min-width:561px){
+      .brand{height:36px}
+      .hero-copy{padding:10px 20px}
+      .eyebrow,.save-tip{display:none}
+      h1{font-size:28px;margin:0 0 3px}
+      .hero-copy .hero-art{height:100%}
+      .panel{padding-top:8px}
+      .route{padding:9px;gap:6px}
+      button{min-height:32px;padding:4px 8px}
+      .section-title{margin:8px 0;font-size:17px}
+      .best-route .route{padding:9px}
+      .footer{padding:6px 0}
     }
   </style>
 </head>
 
 <body>
   <header class="hero">
-    <div class="hero-inner">
-      <div class="hero-copy">
-        <h1>选择更快的访问线路</h1>
-        <p class="text subtitle" id="info">正在检测各线路的实时响应速度</p>
-        <div class="save-tip">⌘ Ctrl + D 收藏此页，防止失联</div>
+    <div class="shell hero-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#d8f3b4" stroke-width="1.7" stroke-linecap="round"><path d="M3 15h4l3-8 4 12 3-7h4"/></svg></span>
+        线路检测中心
+      </div>
+<div class="hero-copy">
+      <svg class="hero-art" viewBox="0 0 360 260" fill="none" aria-hidden="true">
+        <defs>
+          <radialGradient id="globeGlow"><stop stop-color="#9dd68b" stop-opacity=".32"/><stop offset="1" stop-color="#9dd68b" stop-opacity="0"/></radialGradient>
+          <linearGradient id="globeLine" x1="90" y1="35" x2="270" y2="215" gradientUnits="userSpaceOnUse"><stop stop-color="#d7f5aa"/><stop offset="1" stop-color="#80b69a" stop-opacity=".35"/></linearGradient>
+          <radialGradient id="globeFill" cx=".3" cy=".25" r=".8"><stop stop-color="#659a69"/><stop offset="1" stop-color="#194e3e"/></radialGradient>
+          <clipPath id="globeClip"><circle cx="186" cy="128" r="85"/></clipPath>
+        </defs>
+        <circle cx="186" cy="128" r="127" fill="url(#globeGlow)"/>
+        <g stroke="#b9e5a8" stroke-opacity=".25"><circle cx="186" cy="128" r="100" stroke-dasharray="2 5"/><circle cx="186" cy="128" r="113"/><path d="M186 7v13m0 216v13M65 128h13m216 0h13"/></g>
+        <g transform="rotate(-18 186 128)">
+          <circle cx="186" cy="128" r="85" fill="url(#globeFill)" stroke="url(#globeLine)" stroke-width="1.5"/>
+          <g clip-path="url(#globeClip)" stroke="url(#globeLine)" stroke-width="1" opacity=".8">
+            <ellipse cx="186" cy="128" rx="65" ry="85"/><ellipse cx="186" cy="128" rx="36" ry="85"/><path d="M186 43v170M101 128h170"/>
+            <ellipse cx="186" cy="128" rx="85" ry="58"/><ellipse cx="186" cy="128" rx="85" ry="29"/>
+            <path d="M112 85q74 25 148 0M112 171q74-25 148 0"/>
+          </g>
+        </g>
+        <ellipse cx="186" cy="128" rx="139" ry="39" transform="rotate(-22 186 128)" stroke="#c5eb9b" stroke-width="1.6"/>
+        <path d="M55 168q13 9 40 5" stroke="#dbf6b7" stroke-width="2" stroke-linecap="round"/>
+        <g fill="#dcf5ad"><circle cx="75" cy="171" r="4"/><circle cx="286" cy="76" r="4"/><circle cx="219" cy="65" r="3"/><circle cx="143" cy="170" r="3"/></g>
+        <g stroke="#dbf6b7" stroke-opacity=".55"><circle cx="75" cy="171" r="8"/><circle cx="286" cy="76" r="8"/></g>
+      </svg>
+        <div class="eyebrow">ROUTE MONITOR</div>
+        <h1>SA-线路检测</h1>
+        <p class="subtitle" id="info" aria-live="polite">正在检测各线路的实时响应速度</p>
+        <div class="save-tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>按 Ctrl + D 收藏此页，防止失联</div>
       </div>
     </div>
   </header>
-  <main class="panel">
+  <main class="shell panel">
     <section class="loading" id="loading" aria-live="polite">
-      <div>
-        <div class="loading-orbit" aria-hidden="true"></div>
-        <div class="loading-title">正在检测线路</div>
-        <div class="loading-copy">请稍候，正在获取最佳访问路径</div>
-      </div>
+      <div><div class="loading-orbit" aria-hidden="true"></div><div class="loading-title">正在检测线路</div><div class="loading-copy">请稍候，正在获取最佳访问路径</div></div>
     </section>
     <div class="results" id="results" hidden>
       <section class="best-route" id="bestRoute" aria-label="最佳线路"></section>
