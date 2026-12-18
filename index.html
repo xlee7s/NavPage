@@ -5,126 +5,278 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-  <title>线路检测中心 · 选择访问线路</title>
+  <title>SsdAirport-线路检测中心</title>
   <link rel="stylesheet" href="./reset.min.css" />
   <style>
-    :root{color-scheme:light;--ink:#20332f;--muted:#64756d;--line:#dce3d9;--paper:#f5f5ef;--green:#176e56;--dark:#123d32}
-    *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font-family:Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-    .shell{width:min(1120px,calc(100% - 64px));margin:auto}
-    .hero{padding:0}
-    .hero-inner{position:relative;display:grid;grid-template-columns:1fr auto;padding:0}
-    .brand{grid-column:1 / -1;display:flex;align-items:center;gap:11px;height:76px;font-size:17px;font-weight:750;letter-spacing:.02em}
-    .brand-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--dark)}
-    .brand-icon svg{width:22px;height:22px;stroke:#d8f3b4}
-    .hero-copy{grid-column:1 / -1;position:relative;overflow:hidden;isolation:isolate;min-height:260px;margin:0;padding:38px 42px;border-radius:24px;background:linear-gradient(115deg,#10382f 0%,#17513f 70%,#286449 100%);color:#fff}
-    .hero-copy::before{position:absolute;inset:0;z-index:-1;content:"";opacity:.2;background-image:radial-gradient(#b1d6ad 1px,transparent 1px);background-size:18px 18px;mask-image:linear-gradient(90deg,transparent 32%,black 100%)}
-    .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid #ffffff36;border-radius:30px;background:#ffffff0c;color:#d2eab3;font-size:10px;font-weight:700;letter-spacing:.16em}
-    .eyebrow::before{width:6px;height:6px;border-radius:50%;background:#c3e68e;content:""}
-    h1{margin:16px 0 8px;font-size:clamp(32px,4.8vw,54px);line-height:1.16;letter-spacing:-.045em;font-weight:750}
-    .subtitle{margin:0;color:#d0e0d4;font-size:16px;line-height:1.6}
-    .save-tip{display:inline-flex;align-items:center;gap:8px;margin-top:23px;color:#c0d6c6;font-size:13px}
-    .save-tip svg{width:16px;height:16px}
-    .hero-art{display:none}
-    .hero-copy .hero-art{position:absolute;display:block;z-index:-1;right:1%;top:50%;width:37%;height:100%;transform:translateY(-50%);opacity:1;pointer-events:none}
-    .panel{padding:28px 0 12px}
-    .loading{display:grid;min-height:260px;place-items:center;border:1px solid var(--line);border-radius:22px;background:#fff;text-align:center}
-    .loading[hidden],.results[hidden]{display:none}
-    .loading-orbit{width:40px;height:40px;margin:0 auto 16px;border:3px solid #e0ebdf;border-top-color:var(--green);border-radius:50%;animation:spin .9s linear infinite}
-    .loading-title{font-size:18px;font-weight:700;margin-bottom:6px}
-    .loading-copy{color:var(--muted);font-size:14px}
-    .section-title{display:flex;align-items:center;gap:12px;margin:30px 0 16px;font-size:21px;letter-spacing:-.02em;font-weight:750}
-    .section-title::after{height:1px;flex:1;background:var(--line);content:""}
-    .best-route{display:none}
-    .best-route.show{display:block}
-    .routes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
-    .route{position:relative;display:grid;grid-template-columns:1fr auto;align-items:center;gap:20px 8px;min-width:0;padding:20px;border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:0 3px 5px #233b2910;transition:border-color .18s,box-shadow .18s,transform .18s}
-    .route:hover{border-color:#9abbab;box-shadow:0 8px 20px #233b2915;transform:translateY(-2px)}
-    .route-name{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .route-name::before{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:11px;background:#eaf1e8;color:#35715a;content:"";background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2335715a' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Cpath d='M4 12h16M12 4c-5 5-5 11 0 16 5-5 5-11 0-16z'/%3E%3C/svg%3E");background-size:21px;background-position:center;background-repeat:no-repeat}
-    .status{padding:5px 9px;border-radius:20px;background:#f0f2ee;font-size:12px;color:var(--muted);white-space:nowrap}
-    .status.ok{background:#e2f3e8;color:#166546;font-weight:700}
-    .status.ok::before{display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:#289568;content:""}
-    .status.fail{background:#fbece6;color:#934b35}
-    button{grid-column:1 / -1;min-height:42px;padding:9px 14px;border:1px solid #d8e4d9;border-radius:12px;background:#f3f7f1;color:#245b46;cursor:pointer;font:inherit;font-size:14px;font-weight:700;transition:background .18s}
-    button:hover:not(:disabled){background:#e3efe3}
-    button:focus-visible{outline:3px solid #75a88c;outline-offset:3px}
-    button:disabled{cursor:not-allowed;opacity:.48}
-    .best-route .route{grid-template-columns:1fr auto auto;gap:12px 18px;min-height:112px;padding:22px 26px;background:linear-gradient(110deg,#e4f0dc,#f6f9f0);border-color:#b6d2aa;box-shadow:0 4px 12px #2f633512}
-    .best-route .route::before{grid-column:1 / -1;justify-self:start;padding:4px 10px;border-radius:30px;background:#cce3b8;color:#315a2d;font-size:12px;font-weight:750;content:"推荐最快线路"}
-    .best-route .route-name{font-size:23px}
-    .best-route button{grid-column:auto;background:var(--green);border-color:var(--green);color:white;min-width:130px}
-    .best-route button:hover{background:#115640}
-    .empty{grid-column:1 / -1;padding:20px;border:1px solid #e6d5b9;border-radius:16px;background:#fff7e9;color:#78501e;line-height:1.6}
-    .reload-page{display:block;width:100%;margin-top:12px;background:white}
-    .footer{padding:22px 0 28px;border-top:1px solid var(--line);margin-top:28px;color:#728176;font-size:12px;text-align:center}
-    @keyframes spin{to{transform:rotate(360deg)}}
-    @media(max-width:800px){.routes{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-copy .hero-art{width:34%;opacity:.65}}
-    @media(max-width:560px){.shell{width:calc(100% - 32px)}.brand{height:60px;font-size:15px}.hero-copy{min-height:0;padding:25px 20px;border-radius:19px}.hero-copy .hero-art{display:none}.panel{padding-top:18px}.routes{grid-template-columns:1fr}.route{padding:16px;gap:12px}.best-route .route{grid-template-columns:1fr auto;padding:18px}.best-route button{grid-column:1 / -1}.section-title{margin-top:22px}}
-    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-    /* Keep the route selector within the available viewport. */
-    html{min-height:100%}
-    body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
-    .hero{flex:none}
-    .brand{height:clamp(46px,7.5vh,70px)}
-    .hero-copy{min-height:0;padding:clamp(16px,3.2vh,34px) clamp(20px,4vw,42px)}
-    h1{margin:clamp(8px,1.5vh,16px) 0 5px;font-size:clamp(28px,4.5vw,50px)}
-    .save-tip{margin-top:clamp(8px,1.8vh,18px)}
-    .panel{flex:1;display:flex;flex-direction:column;padding:clamp(12px,2.4vh,26px) 0 0}
-    .results{flex:1;display:flex;flex-direction:column}
-    .results[hidden],.loading[hidden]{display:none}
-    .section-title{margin:clamp(12px,2.3vh,24px) 0 clamp(8px,1.4vh,14px)}
-    .routes{gap:clamp(8px,1.5vh,15px)}
-    .route{padding:clamp(12px,2vh,20px);gap:clamp(8px,1.6vh,16px) 8px}
-    .best-route .route{min-height:0;padding:clamp(12px,2vh,22px);gap:8px 14px}
-    .footer{margin-top:auto;padding:clamp(10px,1.8vh,22px) 0}
-    @media(max-width:560px){
-      .shell{width:calc(100% - 24px)}
-      .brand{height:44px}
-      .brand-icon{width:29px;height:29px;border-radius:9px}
-      .hero-copy{padding:14px 16px;border-radius:16px}
-      .eyebrow{padding:3px 7px;font-size:9px}
-      h1{font-size:clamp(25px,7vw,34px);margin:7px 0 3px}
-      .subtitle{font-size:13px;line-height:1.4}
-      .save-tip{margin-top:7px;font-size:11px}
-      .save-tip svg{width:13px;height:13px}
-      .panel{padding-top:10px}
-      .section-title{font-size:17px;margin:10px 0 8px}
-      .routes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-      .route{grid-template-columns:1fr;gap:6px;padding:9px;border-radius:13px}
-      .route-name{font-size:14px;gap:6px}
-      .route-name::before{width:25px;height:25px;border-radius:8px;background-size:16px}
-      .status{justify-self:start;font-size:11px;padding:3px 7px}
-      button{min-height:33px;padding:5px 8px;font-size:12px;border-radius:8px}
-      .best-route .route{grid-template-columns:1fr auto;gap:6px;padding:11px}
-      .best-route .route-name{font-size:18px}
-      .best-route button{grid-column:1 / -1;min-width:0}
-      .footer{font-size:10px;padding:8px 0}
+    :root {
+      color-scheme: light;
+      --ink: #132c33;
+      --muted: #718188;
+      --line: #dde6e4;
+      --paper: #edf5ef;
+      --teal: #0e766b;
+      --lime: #c6f28c;
     }
-    @media(max-height:620px) and (min-width:561px){
-      .brand{height:36px}
-      .hero-copy{padding:10px 20px}
-      .eyebrow,.save-tip{display:none}
-      h1{font-size:28px;margin:0 0 3px}
-      .hero-copy .hero-art{height:100%}
-      .panel{padding-top:8px}
-      .route{padding:9px;gap:6px}
-      button{min-height:32px;padding:4px 8px}
-      .section-title{margin:8px 0;font-size:17px}
-      .best-route .route{padding:9px}
-      .footer{padding:6px 0}
+    * { box-sizing: border-box; }
+    html { min-height: 100%; }
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 8% 6%, #d1e8d9 0%, transparent 38%),
+        radial-gradient(ellipse at 93% 88%, #cce8da 0%, transparent 42%),
+        linear-gradient(145deg, #f1f8f2 10%, #e7f2eb 54%, #eff7ed 100%);
+      color: var(--ink);
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .page-content { width: 100%; }
+    .shell { width: min(1160px, calc(100% - 48px)); margin-inline: auto; }
+    .hero { flex: none; }
+    .hero-inner { position: relative; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 52px;
+      color: #244344;
+      font-size: 15px;
+      font-weight: 750;
+      letter-spacing: .02em;
+    }
+    .brand-icon {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: #123f3d;
+      box-shadow: 0 4px 10px #123f3d24;
+    }
+    .brand-icon svg { width: 20px; height: 20px; stroke: var(--lime); }
+    .hero-copy {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      min-height: 0;
+      padding: 20px 30px;
+      border: 1px solid #244e4b;
+      border-radius: 22px;
+      background: linear-gradient(112deg, #102e34, #174c49 62%, #236858);
+      color: white;
+      box-shadow: 0 15px 30px #173d3820;
+    }
+    .hero-copy::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background: radial-gradient(circle at 82% 50%, #9ed3882a, transparent 34%),
+        repeating-linear-gradient(90deg, transparent 0 70px, #ffffff08 71px 72px);
+      content: "";
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--lime);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .17em;
+    }
+    .eyebrow::before { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 4px #c6f28c21; content: ""; }
+    h1 { margin: 14px 0 6px; font-size: clamp(30px, 3.6vw, 45px); line-height: 1.12; letter-spacing: -.04em; font-weight: 800; }
+    .subtitle { margin: 0; color: #c8ddda; font-size: 14px; line-height: 1.5; }
+    .save-tip { display: inline-flex; align-items: center; gap: 7px; margin-top: 14px; color: #aecbc6; font-size: 12px; }
+    .save-tip svg { width: 14px; height: 14px; }
+    .hero-art { position: absolute; z-index: -1; top: 50%; right: 5%; width: 30%; height: 210px; transform: translateY(-50%); pointer-events: none; }
+    .panel { display: flex; flex: none; flex-direction: column; padding-top: 12px; }
+    .loading {
+      display: grid;
+      flex: none;
+      min-height: 260px;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: white;
+      box-shadow: 0 6px 20px #1c37330b;
+      text-align: center;
+    }
+    .loading[hidden], .results[hidden] { display: none; }
+    .loading-orbit { width: 38px; height: 38px; margin: 0 auto 15px; border: 3px solid #e1eeea; border-top-color: var(--teal); border-radius: 50%; animation: spin .9s linear infinite; }
+    .loading-title { margin-bottom: 6px; font-size: 18px; font-weight: 750; }
+    .loading-copy { color: var(--muted); font-size: 13px; }
+    .results {
+      display: flex;
+      flex: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .stations { padding: 10px 12px 12px; border: 1px solid #dfe9e3; border-radius: 17px; background: linear-gradient(135deg, #eaf2ed, #f0f5f1); }
+    .best-route { display: none; }
+    .best-route.show { display: block; }
+    .section-title { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 18px; font-weight: 750; }
+    .section-title::after { flex: 1; height: 1px; background: var(--line); content: ""; }
+    .routes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }
+    @media (min-width: 701px) {
+      .routes:has(.route:nth-child(7)) { gap: 5px; }
+      .routes:has(.route:nth-child(7)) .route { min-height: 42px; padding-block: 4px; }
+      .routes:has(.route:nth-child(7)) button { min-height: 30px; padding-block: 3px; }
+    }
+    .route {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto 112px;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      min-height: 60px;
+      padding: 9px 14px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #fff;
+      box-shadow: 0 4px 15px #1c37330b;
+      transition: transform .2s, border-color .2s, box-shadow .2s;
+    }
+    .route:hover { transform: translateY(-2px); border-color: #9ec4b7; box-shadow: 0 8px 22px #1c373318; }
+    .route-name { display: flex; align-items: center; gap: 9px; min-width: 0; overflow: hidden; font-size: 16px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+    .route-name::before {
+      flex: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #eaf3ee url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23287868' stroke-width='1.7' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Cpath d='M4 12h16M12 4c-5 5-5 11 0 16 5-5 5-11 0-16z'/%3E%3C/svg%3E") center / 18px no-repeat;
+      content: "";
+    }
+    .status { color: var(--muted); font-size: 13px; white-space: nowrap; }
+    .status.ok { color: #17795c; font-weight: 700; }
+    .status.ok::before { display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: #25aa7b; content: ""; }
+    .status.fail { color: #ae5c50; }
+    button {
+      grid-column: auto;
+      min-height: 36px;
+      padding: 6px 12px;
+      border: 1px solid #d9e7df;
+      border-radius: 9px;
+      background: #f3f8f4;
+      color: #206955;
+      cursor: pointer;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 750;
+      transition: background .2s, transform .2s;
+    }
+    button:hover:not(:disabled) { background: #e5f2e9; transform: translateY(-1px); }
+    button:focus-visible { outline: 3px solid #7eb9a5; outline-offset: 2px; }
+    button:disabled { cursor: not-allowed; opacity: .45; }
+    .best-route .route {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
+      align-items: center;
+      min-height: 76px;
+      overflow: hidden;
+      padding: 12px 20px;
+      border-color: #185952;
+      background: radial-gradient(circle at 100% 0, #267e6d, transparent 54%), linear-gradient(135deg, #103d3c, #12584e);
+      color: white;
+      box-shadow: 0 12px 26px #1554472b;
+    }
+    .best-route .route::before { display: inline-flex; align-self: center; padding: 6px 10px; border: 1px solid #d2f4ae73; border-radius: 30px; background: #d2f4ae1c; color: #d7f4aa; content: "✦ 推荐最快线路 ✦"; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .best-route .route-name { position: relative; z-index: 1; margin: 0; font-size: 23px; }
+    .best-route .route-name::before { width: 32px; height: 32px; background-color: #ffffff1f; filter: brightness(2.5); }
+    .best-route .status { position: relative; z-index: 1; margin: 0; color: #c3e5d6; font-size: 14px; }
+    .best-route .status.ok { color: #c8f2a3; }
+    .best-route button { position: relative; z-index: 1; grid-column: auto; width: 145px; min-height: 40px; margin: 0; border: 0; background: var(--lime); color: #16443e; font-size: 14px; }
+    .best-route button:hover:not(:disabled) { background: #d9faa9; }
+    .empty { grid-column: 1 / -1; padding: 20px; border: 1px solid #e8d7b8; border-radius: 15px; background: #fff8eb; color: #775422; line-height: 1.6; }
+    .reload-page { display: block; width: 100%; margin-top: 12px; background: white; }
+    .footer { width: min(1160px, calc(100% - 48px)); margin: auto auto 0; padding: 12px 0; border-top: 1px solid var(--line); color: #91a19d; font-size: 11px; text-align: center; }
+    body:has(#loading:not([hidden])) .footer { visibility: hidden; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 700px) {
+      .shell { width: calc(100% - 24px); }
+      .brand { height: 47px; font-size: 14px; }
+      .brand-icon { width: 29px; height: 29px; }
+      .hero-copy { min-height: 0; padding: 16px 18px; border-radius: 16px; }
+      .hero-art { display: none; }
+      h1 { margin: 8px 0 4px; font-size: 29px; }
+      .subtitle { font-size: 12px; }
+      .save-tip { margin-top: 8px; font-size: 11px; }
+      .panel { padding-top: 10px; }
+      .results { display: flex; flex-direction: column; gap: 9px; }
+      .stations { padding: 7px; border-radius: 12px; }
+      .section-title { margin-bottom: 7px; font-size: 15px; }
+      .best-route .route { grid-template-columns: minmax(0, 1fr) auto; min-height: 0; padding: 12px 14px; }
+      .best-route .route::before { grid-column: 1 / -1; justify-self: center; padding: 3px 8px; font-size: 10px; }
+      .best-route .route-name { margin-top: 9px; font-size: 19px; }
+      .best-route .route-name::before { width: 24px; height: 24px; background-size: 15px; }
+      .best-route .status { margin-top: 0; font-size: 11px; }
+      .best-route button { grid-column: 1 / -1; width: 100%; min-height: 32px; margin-top: 9px; font-size: 12px; }
+      .routes { grid-template-columns: 1fr; gap: 4px; }
+      .route { grid-template-columns: minmax(0, 1fr) auto auto; gap: 7px; min-height: 40px; padding: 5px 10px; border-radius: 10px; }
+      .route-name { gap: 7px; font-size: 14px; }
+      .route-name::before { width: 25px; height: 25px; border-radius: 7px; background-size: 16px; }
+      .status { font-size: 12px; }
+      button { min-height: 30px; padding: 4px 9px; font-size: 12px; }
+      .footer { width: 100%; padding: 8px 0; font-size: 10px; }
+    }
+    @media (max-height: 620px) {
+      .brand { height: 40px; }
+      .hero-copy { padding-block: 11px; }
+      .save-tip { margin-top: 5px; }
+      .panel { padding-top: 8px; }
+      .route { gap: 5px; padding-block: 9px; }
+      .best-route .route-name { margin-top: 8px; }
+      .footer { padding: 6px 0; }
+    }
+    @media (max-width: 700px) and (max-height: 620px) {
+      .footer { padding: 5px 0; }
+      .hero-copy { padding-block: 9px; }
+      .best-route .route { padding-block: 9px; }
+      .route { padding-block: 7px; }
+      .results { gap: 7px; }
+      .stations { padding: 4px 6px; }
+    }
+    @media (max-width: 700px) and (max-height: 700px) {
+      body:has(#routes .route:nth-child(7)) .brand { height: 34px; }
+      body:has(#routes .route:nth-child(7)) .hero-copy { padding: 7px 14px; }
+      body:has(#routes .route:nth-child(7)) h1 { margin: 5px 0 2px; font-size: 23px; }
+      body:has(#routes .route:nth-child(7)) .save-tip { display: none; }
+      body:has(#routes .route:nth-child(7)) .panel { padding-top: 7px; }
+      .results:has(#routes .route:nth-child(7)) { gap: 5px; }
+      .results:has(#routes .route:nth-child(7)) .stations { padding: 3px 5px; }
+      .results:has(#routes .route:nth-child(7)) .section-title { margin-bottom: 4px; font-size: 14px; }
+      .results:has(#routes .route:nth-child(7)) .routes { grid-template-columns: 1fr; gap: 3px; }
+      .results:has(#routes .route:nth-child(7)) .routes .route { grid-template-columns: minmax(0, 1fr) auto auto; gap: 5px; min-height: 0; padding: 1px 6px; border-radius: 8px; }
+      .results:has(#routes .route:nth-child(7)) .route-name { font-size: 12px; }
+      .results:has(#routes .route:nth-child(7)) .route-name::before { width: 20px; height: 20px; background-size: 13px; }
+      .results:has(#routes .route:nth-child(7)) .routes .status { font-size: 10px; }
+      .results:has(#routes .route:nth-child(7)) .routes button { grid-column: auto; min-height: 24px; padding: 0 8px; }
+      .results:has(#routes .route:nth-child(7)) .best-route .route { display: grid; grid-template-columns: 1fr auto; gap: 3px; padding: 5px 10px; }
+      .results:has(#routes .route:nth-child(7)) .best-route .route::before { grid-column: 1 / -1; }
+      .results:has(#routes .route:nth-child(7)) .best-route .route-name { margin: 0; font-size: 16px; }
+      .results:has(#routes .route:nth-child(7)) .best-route .status { align-self: center; margin: 0; }
+      .results:has(#routes .route:nth-child(7)) .best-route button { grid-column: 1 / -1; min-height: 28px; margin: 3px 0 0; }
+      body:has(#routes .route:nth-child(7)) .footer { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
   </style>
 </head>
 
 <body>
+  <div class="page-content">
   <header class="hero">
     <div class="shell hero-inner">
       <div class="brand">
         <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#d8f3b4" stroke-width="1.7" stroke-linecap="round"><path d="M3 15h4l3-8 4 12 3-7h4"/></svg></span>
         线路检测中心
       </div>
-<div class="hero-copy">
+      <div class="hero-copy">
       <svg class="hero-art" viewBox="0 0 360 260" fill="none" aria-hidden="true">
         <defs>
           <radialGradient id="globeGlow"><stop stop-color="#9dd68b" stop-opacity=".32"/><stop offset="1" stop-color="#9dd68b" stop-opacity="0"/></radialGradient>
@@ -160,11 +312,14 @@
     </section>
     <div class="results" id="results" hidden>
       <section class="best-route" id="bestRoute" aria-label="最佳线路"></section>
-      <h2 class="section-title">全部站点</h2>
-      <div class="routes" id="routes" aria-live="polite"></div>
-      <div class="footer">线路检测系统 © 2026</div>
+      <section class="stations" aria-labelledby="stationsTitle">
+        <h2 class="section-title" id="stationsTitle">全部站点</h2>
+        <div class="routes" id="routes" aria-live="polite"></div>
+      </section>
     </div>
   </main>
+  </div>
+  <footer class="footer">线路检测系统 © 2026</footer>
   <script>
     // 获取当前页面的 URL
     var url = window.location.href;
@@ -267,7 +422,14 @@
       var available = results.filter(function (result) { return result.available; });
       if (available.length) {
         available.sort(function (a, b) { return a.elapsed - b.elapsed; });
-        bestRoute.replaceChildren(available[0].view.row);
+        var fastest = available[0];
+        bestRoute.replaceChildren(fastest.view.row);
+        var remaining = results.filter(function (result) { return result !== fastest; });
+        remaining.sort(function (a, b) {
+          if (a.available !== b.available) return a.available ? -1 : 1;
+          return a.available ? a.elapsed - b.elapsed : 0;
+        });
+        routes.replaceChildren(...remaining.map(function (result) { return result.view.row; }));
         bestRoute.classList.add('show');
         info.textContent = (prefix || '') + '检测完成，请手动选择一条可用线路进入';
       } else {
